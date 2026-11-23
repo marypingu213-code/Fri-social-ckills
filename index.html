@@ -803,6 +803,7 @@ window.addEventListener('resize',function(){var active=document.querySelector('.
     {ic:'🎲',t:'想一起玩',s:'下課時，幾個同學在玩桌遊，看起來很好玩。小晴也很想玩，可是站在旁邊不敢開口。',me:['走近一點，說：「我可以一起玩嗎？」','如果現在不行，可以問：「下一局可以換我嗎？」'],peer:['看到有人在旁邊看，可以邀請：「要一起玩嗎？」','跟她說遊戲規則。']},
     {ic:'🚻',t:'想上廁所 / 不舒服',s:'上課上到一半，小晴很想上廁所，肚子也有點不舒服，可是她不敢舉手，一直忍著。',me:['舉手說：「老師，我想去廁所。」','或：「老師，我肚子不舒服。」說出來，大人才能幫你。'],peer:['看到同學很不舒服，可以幫忙告訴老師。','不要笑別人要去廁所。']}
   ];
+  window.BRAVE_SC=SC;
   var KEY_SLIDES=[];
   var intro={k:'D・勇氣小練習',t:'遇到困難，我可以這樣做',brave:'intro'};
   KEY_SLIDES.push(intro);
@@ -1060,6 +1061,97 @@ window.addEventListener('resize',function(){var active=document.querySelector('.
     {k:'E・影片時間③',t:'《福東沒有什麼大事》朋友不是部下',s:'如果國小教室可以成立公司，總裁一定比員工多，而且每一位總裁都不想倒垃圾……',video:'JFyzmicIPzo'},
     {k:'E・影片討論③',t:'抽一題，說說看',qset:'E4'}
   );
+})();
+</script>
+<!-- ===== 新增：勇氣情境轉盤（D、E 的勇氣小卡後面） ===== -->
+<style>
+.bw-wrap{display:grid;grid-template-columns:auto 1fr;gap:2.6vw;align-items:center;margin-top:.6vh}
+.bw-box{position:relative;width:min(30vw,50vh);aspect-ratio:1}
+.bw-wheel{position:absolute;inset:0;border-radius:50%;border:6px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.bw-lab{position:absolute;left:50%;top:50%;width:0;height:0}
+.bw-lab span{position:absolute;left:-2em;width:4em;text-align:center;color:#fff;font-weight:900;font-size:min(1.6vw,2.7vh);line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.bw-lab span i{display:block;font-style:normal;font-size:1.9em;margin-bottom:.15em}
+.bw-pin{position:absolute;left:50%;top:-1.6vh;transform:translateX(-50%);border-left:min(1.4vw,2.4vh) solid transparent;border-right:min(1.4vw,2.4vh) solid transparent;border-top:min(2.6vw,4.4vh) solid #23282B;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.bw-hub{position:absolute;left:50%;top:50%;width:20%;height:20%;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:min(2.2vw,3.6vh)}
+.bw-card{background:#fff;border:4px solid var(--d);box-shadow:0 7px 0 var(--d);border-radius:16px;padding:1.8vh 1.6vw;min-height:30vh}
+.bw-card.empty{border-color:#D7D0E3;box-shadow:0 7px 0 #D7D0E3}
+.bw-card.land{animation:drawLand .5s ease-out}
+.bw-title{font-size:min(2.2vw,3.8vh);font-weight:900;color:var(--d)}
+.bw-card.empty .bw-title{color:var(--soft)}
+.bw-text{font-size:min(1.6vw,2.8vh);line-height:1.6;margin-top:.8vh}
+.bw-steps{display:grid;gap:1vh;margin-top:1.4vh}
+.bw-steps .sc-btn,.bw-steps .sc-ans{padding:1vh 1.2vw}
+.bw-steps .sc-btn{font-size:min(1.45vw,2.5vh)}
+.bw-steps .sc-ans p{font-size:min(1.5vw,2.6vh)}
+.bw-act{margin-top:1vh;font-size:min(1.3vw,2.3vh);font-weight:900;color:var(--ink)}
+.bw-ctrl{display:flex;align-items:center;gap:1vw;margin-top:2vh;flex-wrap:wrap}
+.bw-ctrl .draw-btn{background:var(--d);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.bw-done{display:flex;gap:.5vw;flex-wrap:wrap;margin-top:1.4vh}
+.bw-done span{font-size:min(1.1vw,2vh);font-weight:700;border-radius:999px;padding:.3vh .8vw;background:#fff;border:1px solid var(--line);color:#A9AFAC}
+.bw-done span.on{background:var(--d);color:#fff;border-color:transparent}
+@media(max-width:900px){.bw-wrap{grid-template-columns:1fr}.bw-box{width:66vw;margin:0 auto}.bw-lab span{font-size:2.2vw}.bw-title{font-size:4.4vw}.bw-text,.bw-steps .sc-ans p{font-size:3vw}.bw-steps .sc-btn,.bw-act,.bw-done span{font-size:2.6vw}}
+</style>
+<script>
+(function(){
+  var SC=window.BRAVE_SC||[];if(!SC.length)return;
+  var N=SC.length,SEG=360/N;
+  var PAL={D:['#6E5C93','#8A78AE'],E:['#A85842','#C47660']};
+  var REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slides={};
+  ['D','E'].forEach(function(id){
+    var deck=decks[id];
+    var at=-1;deck.forEach(function(x,i){if(x.brave==='cards')at=i;});
+    if(at<0)return;
+    var o={k:id+'・勇氣小練習',t:'🎡 情境轉盤：轉到哪一題，就練哪一題！',bwheel:true,st:{rot:0,left:SC.map(function(_,i){return i;}),done:{},cur:null,show:{},spinning:false}};
+    deck.splice(at+1,0,o);slides[id]=o;
+  });
+  var baseRender=render;
+  render=function(id){baseRender(id);if(slides[id])mount(id);};
+  function el(id){return document.querySelectorAll('#stage'+id+' .slide')[decks[id].indexOf(slides[id])];}
+  function fit(id){setTimeout(function(){var e=el(id),st=document.getElementById('stage'+id);if(!e||!st||!e.classList.contains('active'))return;e.style.zoom=1;var a=st.clientHeight-8,h=e.offsetHeight;if(h>a)e.style.zoom=(a/h).toFixed(3);},0);}
+  window.addEventListener('resize',function(){['D','E'].forEach(function(id){if(slides[id]&&document.getElementById('unit'+id).classList.contains('active'))fit(id);});});
+
+  function mount(id){
+    var e=el(id);if(!e)return;var S=slides[id].st,P=PAL[id];
+    if(id==='E'){e.style.setProperty('--d','#A85842');e.style.setProperty('--d-bg','#F7ECE8');}
+    var stops=SC.map(function(_,i){return P[i%2]+' '+(i*SEG)+'deg '+((i+1)*SEG)+'deg';}).join(',');
+    var labs=SC.map(function(x,i){return '<div class="bw-lab" style="transform:rotate('+(i*SEG+SEG/2)+'deg)"><span style="top:calc(-1 * min(11.2vw,18.4vh))"><i>'+x.ic+'</i>'+'①②③④⑤⑥⑦⑧'[i]+'</span></div>';}).join('');
+    var w=document.createElement('div');w.className='bw-wrap';
+    w.innerHTML='<div class="bw-box"><div class="bw-pin"></div><div class="bw-wheel" data-w style="background:conic-gradient('+stops+');transform:rotate('+S.rot+'deg)">'+labs+'</div><div class="bw-hub">💪</div></div>'+
+      '<div><div class="bw-card" data-card></div><div class="bw-ctrl"><button class="draw-btn" type="button" data-spin></button><button class="draw-reset" type="button" data-reset>重新開始</button></div><div class="bw-done" data-done></div></div>';
+    e.appendChild(w);
+    function q(s){return w.querySelector(s);}
+    function paint(){
+      var c=q('[data-card]');
+      if(S.cur===null||S.spinning){c.className='bw-card empty';
+        c.innerHTML='<div class="bw-title">'+(S.spinning?'🎡 轉動中……':'🎡 按下「轉一題」')+'</div><div class="bw-text">轉到哪一個情境，就想一想：如果是我，可以怎麼說？然後找一位同學一起演演看！</div><p class="bw-act" style="color:var(--soft);font-weight:700">💡 可以搭配右下角的「🎡 輪盤」，決定由誰上台練習。</p>';}
+      else{var x=SC[S.cur],sh=S.show;c.className='bw-card';
+        var me=sh.me?'<div class="sc-ans"><h4>🗣️ 可以這樣說</h4>'+x.me.map(function(m,i){return '<p class="'+(i===0?'say':'')+'">'+m+'</p>';}).join('')+'</div>':'<button class="sc-btn" type="button" data-k="me">🗣️ 你會怎麼說？說完再按我看看</button>';
+        var pe=sh.peer?'<div class="sc-ans peer"><h4>🤝 旁邊的同學可以怎麼做</h4>'+x.peer.map(function(m){return '<p>'+m+'</p>';}).join('')+'</div>':'<button class="sc-btn peer" type="button" data-k="peer">🤝 旁邊的同學可以怎麼做？</button>';
+        c.innerHTML='<div class="bw-title">'+'①②③④⑤⑥⑦⑧'[S.cur]+' '+x.ic+' '+x.t+'</div><div class="bw-text">'+x.s+'</div><div class="bw-steps">'+me+pe+'</div><p class="bw-act">🎭 練習三步驟：🌬️ 深呼吸 → 💬 說出來 → 🙋 找人幫忙</p>';
+        c.querySelectorAll('.sc-btn').forEach(function(b){b.onclick=function(){S.show[b.dataset.k]=true;paint();var f=c.querySelector('.sc-btn');if(f)f.focus();};});}
+      var btn=q('[data-spin]');btn.disabled=S.spinning;
+      btn.textContent=S.spinning?'轉動中…':S.left.length===0?'🎉 8 題都練過了！再轉一輪':'🎡 轉一題';
+      q('[data-done]').innerHTML=SC.map(function(x,i){return '<span class="'+(S.done[i]?'on':'')+'">'+(S.done[i]?'✅ ':'')+'①②③④⑤⑥⑦⑧'[i]+' '+x.t+'</span>';}).join('');
+      fit(id);
+    }
+    q('[data-reset]').onclick=function(){if(S.spinning)return;if(confirm('要清除練習紀錄，重新開始嗎？')){S.left=SC.map(function(_,i){return i;});S.done={};S.cur=null;S.show={};paint();}};
+    q('[data-spin]').onclick=function(){
+      if(S.spinning)return;
+      if(S.left.length===0){S.left=SC.map(function(_,i){return i;});S.done={};}
+      var pick=S.left[Math.floor(Math.random()*S.left.length)];
+      var center=pick*SEG+SEG/2,jit=(Math.random()-.5)*SEG*.6;
+      var target=((360-center+jit)%360+360)%360,cur=((S.rot%360)+360)%360,delta=(target-cur+360)%360;
+      var dur=REDUCED?.3:4.2;S.rot+=(REDUCED?0:360*6)+delta;S.spinning=true;S.show={};paint();
+      var wh=q('[data-w]');wh.style.transition='transform '+dur+'s cubic-bezier(.12,.75,.15,1)';wh.style.transform='rotate('+S.rot+'deg)';
+      var last=null,t0=performance.now();
+      (function tick(){var m=getComputedStyle(wh).transform;if(m&&m!=='none'){var v=m.split('(')[1].split(')')[0].split(',');var a=Math.atan2(+v[1],+v[0])*180/Math.PI;var sg=Math.floor(((360-a)%360+360)%360/SEG);if(last!==null&&sg!==last)beep(820,.04,.08);last=sg;}if(performance.now()-t0<dur*1000)requestAnimationFrame(tick);})();
+      setTimeout(function(){S.spinning=false;S.cur=pick;S.done[pick]=true;S.left=S.left.filter(function(v){return v!==pick;});paint();var c=q('[data-card]');c.classList.remove('land');void c.offsetWidth;c.classList.add('land');beep(660,.18,.15);setTimeout(function(){beep(990,.3,.15);},120);},dur*1000+80);
+    };
+    paint();
+  }
+  var ac=null;
+  function beep(f,dur,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}catch(e){}}
 })();
 </script>
 </body>
