@@ -1175,5 +1175,61 @@ window.addEventListener('resize',function(){var active=document.querySelector('.
   function beep(f,dur,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}catch(e){}}
 })();
 </script>
+<!-- ===== 新增：E 單元段落按鈕 ===== -->
+<style>
+#eJumpBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5vh .55vw;padding:.4vh 2.4vw .6vh;flex-shrink:0;background:var(--e-bg,#F7ECE8);border-bottom:1px solid var(--line)}
+#eJumpBar button{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:min(1.3vw,2.4vh);font-weight:900;line-height:1.2;color:#A85842;background:#fff;border:2px solid #A85842;border-radius:999px;padding:.5vh 1.05vw;cursor:pointer;white-space:nowrap}
+#eJumpBar button:hover{background:#F7ECE8}
+#eJumpBar button.on{background:#A85842;color:#fff}
+#eJumpBar button:focus-visible{outline:3px solid #23282B;outline-offset:2px}
+@media(max-width:900px){#eJumpBar{padding:.6vh 2vw .8vh;gap:.6vh .8vw}#eJumpBar button{font-size:2.4vw;padding:.7vh 1.6vw}}
+</style>
+<script>
+(function(){
+  var unit=document.getElementById('unitE'),stage=document.getElementById('stageE');
+  if(!unit||!stage||!window.decks||!decks.E)return;
+  function find(pred){var E=decks.E,i;for(i=0;i<E.length;i++)if(pred(E[i],i))return i;return -1;}
+  var ITEMS=[
+    {label:'暖身',to:function(){return find(function(x){return x.k==='E・暖身時間';});},now:function(x){return x.k==='E・暖身時間';}},
+    {label:'單元介紹',to:function(){return find(function(x){return x.k==='E・單元介紹';});},now:function(x){return x.k==='E・單元介紹';}},
+    {label:'勇氣小練習',to:function(){var i=find(function(x){return x.brave==='intro';});return i>=0?i:find(function(x){return (x.k||'').indexOf('E・勇氣小練習')===0;});},now:function(x){return (x.k||'').indexOf('E・勇氣小練習')===0;}},
+    {label:'福東影片①',to:function(){return find(function(x){return x.k==='E・影片時間①';});},now:function(x){return x.k==='E・影片時間①'||x.k==='E・影片討論①';}},
+    {label:'福東影片②',to:function(){return find(function(x){return x.k==='E・影片時間②';});},now:function(x){return x.k==='E・影片時間②'||x.k==='E・影片討論②';}},
+    {label:'福東影片③',to:function(){return find(function(x){return x.k==='E・影片時間③';});},now:function(x){return x.k==='E・影片時間③'||x.k==='E・影片討論③';}},
+    {label:'福東影片④',to:function(){return find(function(x){return x.k==='E・影片時間④';});},now:function(x){return x.k==='E・影片時間④'||x.k==='E・影片討論④';}},
+    {label:'回顧',to:function(){return find(function(x){return x.k==='E・回顧';});},now:function(x){return x.k==='E・回顧';}}
+  ];
+  var bar=document.createElement('div');
+  bar.id='eJumpBar';
+  bar.setAttribute('role','navigation');
+  bar.setAttribute('aria-label','E單元段落');
+  ITEMS.forEach(function(it){
+    var b=document.createElement('button');
+    b.type='button';
+    b.textContent=it.label;
+    b.onclick=function(){
+      var i=it.to();
+      if(i<0||i>=decks.E.length)return;
+      if(pos.E===i)return;
+      pos.E=i;
+      render('E');
+    };
+    it.btn=b;
+    bar.appendChild(b);
+  });
+  unit.insertBefore(bar,stage);
+  function paint(){
+    var cur=decks.E[pos.E];
+    ITEMS.forEach(function(it){
+      var on=!!(cur&&it.now(cur,pos.E));
+      if(on){it.btn.classList.add('on');it.btn.setAttribute('aria-current','page');}
+      else{it.btn.classList.remove('on');it.btn.removeAttribute('aria-current');}
+    });
+  }
+  var baseRender=render;
+  render=function(id){baseRender(id);if(id==='E')paint();};
+  paint();
+})();
+</script>
 </body>
 </html>
