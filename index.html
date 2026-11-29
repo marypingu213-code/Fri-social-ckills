@@ -789,7 +789,9 @@ window.addEventListener('resize',function(){var active=document.querySelector('.
 .phrase .ic{font-size:min(2.6vw,4.6vh)}
 .phrase b{display:block;font-size:min(1.8vw,3.1vh);margin-top:.6vh;line-height:1.35}
 .phrase small{display:block;font-size:min(1.2vw,2.1vh);color:var(--soft);margin-top:.4vh}
-@media(max-width:900px){.sc-wrap{grid-template-columns:1fr}.brave-steps{grid-template-columns:1fr}.phrase-grid{grid-template-columns:1fr 1fr}}
+.sc-video-wrap{margin-top:1.2vh;width:100%;line-height:0}
+.sc-video-wrap video{width:100%;height:auto;max-height:min(26vh,280px);display:block;border-radius:10px;background:#1a1a1a}
+@media(max-width:900px){.sc-wrap{grid-template-columns:1fr}.brave-steps{grid-template-columns:1fr}.phrase-grid{grid-template-columns:1fr 1fr}.sc-video-wrap video{max-height:min(32vh,280px)}}
 </style>
 <script>
 (function(){
@@ -804,6 +806,7 @@ window.addEventListener('resize',function(){var active=document.querySelector('.
     {ic:'🚻',t:'想上廁所 / 不舒服',s:'上課上到一半，小晴很想上廁所，肚子也有點不舒服，可是她不敢舉手，一直忍著。',me:['舉手說：「老師，我想去廁所。」','或：「老師，我肚子不舒服。」說出來，大人才能幫你。'],peer:['看到同學很不舒服，可以幫忙告訴老師。','不要笑別人要去廁所。']}
   ];
   window.BRAVE_SC=SC;
+  SC.forEach(function(x,i){x.v='videos/0'+(i+1)+'.mp4';});
   var KEY_SLIDES=[];
   var intro={k:'D・勇氣小練習',t:'遇到困難，我可以這樣做',brave:'intro'};
   KEY_SLIDES.push(intro);
@@ -840,9 +843,10 @@ window.addEventListener('resize',function(){var active=document.querySelector('.
       var x=SC[obj.scen],st=open[obj.scen]||{};
       var me=st.me?'<div class="sc-ans"><h4>🗣️ 小晴可以這樣說</h4>'+x.me.map(function(m,i){return '<p class="'+(i===0?'say':'')+'">'+m+'</p>';}).join('')+'</div>':'<button class="sc-btn" type="button" data-k="me">🗣️ 小晴可以怎麼說？（按我看看）</button>';
       var peer=st.peer?'<div class="sc-ans peer"><h4>🤝 旁邊的同學可以怎麼做</h4>'+x.peer.map(function(m){return '<p>'+m+'</p>';}).join('')+'</div>':'<button class="sc-btn peer" type="button" data-k="peer">🤝 旁邊的同學可以怎麼做？（按我看看）</button>';
-      w.innerHTML='<div class="sc-wrap"><div class="sc-box"><span class="sc-ic">'+x.ic+'</span><div class="sc-text">'+x.s+'</div><div class="sc-think">🤔 想一想：如果你是小晴，你可以怎麼做？</div></div>'+
+      var vid=x.v?'<div class="sc-video-wrap"><video controls playsinline webkit-playsinline preload="metadata" src="'+x.v+'" title="'+x.t+' 勇氣小動畫">抱歉，你的瀏覽器無法播放這段影片。</video></div>':'';
+      w.innerHTML='<div class="sc-wrap"><div class="sc-box"><span class="sc-ic">'+x.ic+'</span><div class="sc-text">'+x.s+'</div>'+vid+'<div class="sc-think">🤔 想一想：如果你是小晴，你可以怎麼做？</div></div>'+
         '<div class="sc-side">'+me+peer+'<p class="sc-act">🎭 說完後，找一位同學一起演演看！</p></div></div>';
-      w.querySelectorAll('.sc-btn').forEach(function(b){b.onclick=function(){open[obj.scen]=open[obj.scen]||{};open[obj.scen][b.dataset.k]=true;var old=e.querySelector('.sc-mount');if(old)old.remove();mount(obj,id);var f=e.querySelector('.sc-btn');if(f)f.focus();};});
+      w.querySelectorAll('.sc-btn').forEach(function(b){b.onclick=function(){open[obj.scen]=open[obj.scen]||{};open[obj.scen][b.dataset.k]=true;var prev=e.querySelector('video'),t=0,paused=true;if(prev){t=prev.currentTime;paused=prev.paused;}var old=e.querySelector('.sc-mount');if(old)old.remove();mount(obj,id);var v2=e.querySelector('video');if(v2&&t){try{v2.currentTime=t;}catch(err){}if(!paused)v2.play();}var f=e.querySelector('.sc-btn');if(f)f.focus();};});
     }
     w.className='sc-mount';e.appendChild(w);fit(e);
   }
