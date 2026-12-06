@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>操場上的紙飛機｜社會技巧情境</title>
+<!--
+  操場上的紙飛機（社會技巧情境故事）
+  - 給國小特教班在電視上看：一幕一幕播，老師按「下一步」或點畫面前進
+  - 第一段「原本的樣子」：想玩 → 沒看出對方在忙 → 紙飛機壓壞 → 生氣 → A 跑走 → 打了 B → 大家印象不好
+  - 第二段「換個做法」：先看一看 → 等一下再問 → 東西壞了先深呼吸 → 說出心情、找老師 → 大家一起玩
+  - 角色用小動物，避免對號入座；沒有背景配樂，只有輕輕的提示音（可關）
+  - 畫風：扁平插畫
+-->
+<style>
+:root{
+  /* ========== 色票 ========== */
+  --sky1:#9fd6f5; --sky2:#e6f6ff; --sun:#ffd25e; --cloud:#ffffff;
+  --bld:#f3e3c3; --bld-band:#e2956a; --bld-win:#7fb3d1; --bld-rail:#ffffff; --bld-roof:#c9714f;
+  --grass1:#9bd56f; --grass2:#7cc057; --track:#c8664a; --track-line:#ffffff;
+  --tree-trunk:#8a6a4c; --leaf1:#4ea35b; --leaf2:#3f8f4e; --bush1:#3d8a4a; --bush2:#2f743c;
+  --bench:#b07a4a; --bench-dark:#8a5c34;
+  --ink:#24252a; --cheek:#f5a3a3; --angry:#e8483c; --tear:#5ab4f0; --shadow:#2e5a26;
+  --bear:#b07d52; --bear-light:#e6c9a6; --rabbit:#f4f1ec; --rabbit-inner:#f6b8c4; --cat:#9aa3b5; --cat2:#f0a35a;
+  --dog:#e8c48e; --dog-ear:#a9774a; --dog2:#c49064; --sheep:#ffffff; --sheep-face:#f2dcc2;
+  --shirt-bear:#3d8bd6; --shirt-a:#e8576b; --shirt-b:#8a5cc9; --shirt-c:#f2b33d; --shirt-d:#3fae8c; --shirt-e:#5c7fd1; --shirt-t:#6aa86a;
+  --pants:#2f3e66; --shoe:#34343a;
+  --bubble-line:#1e2a3e; --think:#fffbe8; --tag:#fff2b8; --tag-line:#e0a92e; --focus:#ffcf3a; --breath:#7fd0ff;
+
+  /* ========== 頁面介面 ========== */
+  --page-bg:#f5f3ee; --page-fg:#1e2a3e; --page-muted:#5f6878;
+  --ui-surface:#ffffff; --ui-line:#d9dde4; --ui-accent:#3d8bd6;
+  --font-ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+html,body{background:var(--page-bg);color:var(--page-fg);margin:0}
+body{font-family:var(--font-ui)}
+.wrap{max-width:1600px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;gap:14px}
+.stage{margin:0;border-radius:14px;overflow:hidden;line-height:0;box-shadow:0 2px 12px #0000001f;background:#000}
+.stage:fullscreen{display:flex;align-items:center;justify-content:center;border-radius:0}
+.stage:fullscreen #scene{max-height:100vh}
+#scene{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.panel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;background:var(--ui-surface);
+  border:1px solid var(--ui-line);border-radius:12px;padding:10px 14px}
+.panel button{font:500 16px/1 var(--font-ui);color:var(--page-fg);background:transparent;border:1px solid var(--ui-line);
+  border-radius:999px;padding:10px 16px;cursor:pointer}
+.panel button:hover{border-color:var(--ui-accent)}
+.panel button[aria-pressed="true"]{background:var(--page-fg);border-color:var(--page-fg);color:#fff;font-weight:700}
+.panel button.big{border-color:var(--ui-accent);color:#fff;background:var(--ui-accent);font-weight:700;font-size:18px;padding:12px 22px}
+.panel button:disabled{opacity:.4;cursor:default}
+.panel button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+.progress{margin-left:auto;font:700 16px var(--font-ui);color:var(--page-muted)}
+.hint{margin:0;padding-left:1.2em;color:var(--page-muted);font-size:15px;line-height:1.8}
+.hint b{color:var(--page-fg)}
+#scene .speech rect,#scene .speech path.tail{fill:#fff;stroke:var(--bubble-line);stroke-width:2.6}
+#scene .think rect,#scene .think circle{fill:var(--think);stroke:var(--bubble-line);stroke-width:2.2;stroke-dasharray:0}
+#scene .bubble text{fill:#1e2a3e;font:700 28px var(--font-ui);text-anchor:middle;dominant-baseline:central}
+#scene .caption text{fill:#1e2a3e;font:700 34px var(--font-ui);text-anchor:middle;dominant-baseline:central}
+#scene .tagbox rect{fill:var(--tag);stroke:var(--tag-line);stroke-width:2.5}
+#scene .tagbox text{fill:#5a3d00;font:700 24px var(--font-ui);dominant-baseline:central}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <figure class="stage">
+  <svg id="scene" viewBox="0 0 1600 600" role="img" aria-label="操場上的社會技巧情境故事：小熊想跟兔子A玩，一幕一幕播放">
+    <defs>
+      <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/>
+      </linearGradient>
+      <linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--grass1)"/><stop offset="1" style="stop-color:var(--grass2)"/>
+      </linearGradient>
+    </defs>
+
+    <!-- ================= ② 場景：由遠到近 ================= -->
+    <rect width="1600" height="600" fill="url(#gSky)"/>
+    <circle cx="1240" cy="120" r="44" fill="var(--sun)"/>
+    <g id="clouds" fill="var(--cloud)" opacity=".95">
+      <g class="cloud" data-sp="6" data-y="150"><ellipse rx="64" ry="20"/><ellipse cx="-26" cy="-14" rx="32" ry="20"/><ellipse cx="24" cy="-16" rx="36" ry="24"/></g>
+      <g class="cloud" data-sp="4" data-y="190"><ellipse rx="50" ry="15"/><ellipse cx="16" cy="-11" rx="28" ry="16"/></g>
+    </g>
+
+    <!-- 遠景：學校大樓（三層、走廊欄杆） -->
+    <g id="school">
+      <rect x="40" y="170" width="760" height="240" fill="var(--bld)"/>
+      <rect x="30" y="160" width="780" height="16" rx="4" fill="var(--bld-roof)"/>
+      <g fill="var(--bld-band)"><rect x="40" y="246" width="760" height="8"/><rect x="40" y="326" width="760" height="8"/></g>
+      <g fill="var(--bld-win)">
+        <rect x="70" y="190" width="70" height="44" rx="4"/><rect x="170" y="190" width="70" height="44" rx="4"/><rect x="270" y="190" width="70" height="44" rx="4"/><rect x="370" y="190" width="70" height="44" rx="4"/><rect x="470" y="190" width="70" height="44" rx="4"/><rect x="570" y="190" width="70" height="44" rx="4"/><rect x="670" y="190" width="70" height="44" rx="4"/>
+        <rect x="70" y="270" width="70" height="44" rx="4"/><rect x="170" y="270" width="70" height="44" rx="4"/><rect x="270" y="270" width="70" height="44" rx="4"/><rect x="370" y="270" width="70" height="44" rx="4"/><rect x="470" y="270" width="70" height="44" rx="4"/><rect x="570" y="270" width="70" height="44" rx="4"/><rect x="670" y="270" width="70" height="44" rx="4"/>
+        <rect x="70" y="350" width="70" height="44" rx="4"/><rect x="170" y="350" width="70" height="44" rx="4"/><rect x="270" y="350" width="70" height="44" rx="4"/><rect x="370" y="350" width="70" height="44" rx="4"/><rect x="470" y="350" width="70" height="44" rx="4"/><rect x="570" y="350" width="70" height="44" rx="4"/><rect x="670" y="350" width="70" height="44" rx="4"/>
+      </g>
+      <g stroke="var(--bld-rail)" stroke-width="3"><path d="M40 238 H800 M40 318 H800 M40 398 H800"/></g>
+    </g>
+    <!-- 遠景：大樹與樹叢 -->
+    <g id="tree">
+      <rect x="1440" y="250" width="34" height="170" fill="var(--tree-trunk)"/>
+      <circle cx="1456" cy="220" r="90" fill="var(--leaf2)"/><circle cx="1390" cy="250" r="60" fill="var(--leaf1)"/><circle cx="1530" cy="240" r="70" fill="var(--leaf1)"/>
+      <circle cx="1470" cy="160" r="60" fill="var(--leaf1)"/>
+    </g>
+    <path d="M0 410 Q120 380 240 400 T480 398 T760 402 T1040 396 T1320 404 T1600 398 V420 H0Z" fill="var(--bush1)"/>
+
+    <!-- 近景：草地、長椅、跑道 -->
+    <rect x="0" y="412" width="1600" height="188" fill="url(#gGrass)"/>
+    <g id="bench">
+      <rect x="400" y="470" width="120" height="12" rx="4" fill="var(--bench)"/>
+      <rect x="400" y="448" width="120" height="10" rx="4" fill="var(--bench)"/>
+      <rect x="410" y="482" width="8" height="26" fill="var(--bench-dark)"/><rect x="502" y="482" width="8" height="26" fill="var(--bench-dark)"/>
+    </g>
+    <rect x="0" y="548" width="1600" height="52" fill="var(--track)"/>
+    <path d="M0 566 H1600 M0 584 H1600" stroke="var(--track-line)" stroke-width="3" opacity=".8"/>
+
+    <!-- 地上的紙飛機（第二段掉下來用） -->
+    <g id="groundPlane" opacity="0"></g>
+    <!-- 深呼吸光圈 -->
+    <g id="breath" opacity="0" pointer-events="none">
+      <circle id="breathRing" r="120" fill="var(--breath)" opacity=".28"/>
+      <circle id="breathRing2" r="120" fill="none" stroke="var(--breath)" stroke-width="6"/>
+      <text id="breathText" y="-10" fill="#1d5f8a" font-size="40" font-weight="700" text-anchor="middle" font-family="var(--font-ui)">吸——</text>
+    </g>
+    <!-- 察言觀色的放大鏡光圈 -->
+    <g id="focus" opacity="0" pointer-events="none">
+      <circle id="focusRing" r="140" fill="none" stroke="var(--focus)" stroke-width="8" stroke-dasharray="18 12"/>
+    </g>
+
+    <!-- ================= ③ 角色 ================= -->
+    <g id="cast"></g>
+    <!-- 天上飛的紙飛機（最後一幕） -->
+    <g id="flyPlane" opacity="0"></g>
+    <g id="fx" pointer-events="none"></g>
+    <g id="tags" pointer-events="none"></g>
+    <g id="bubbles" pointer-events="none"></g>
+
+    <!-- 前景框景：樹叢 -->
+    <g fill="var(--bush2)" pointer-events="none"><circle cx="-10" cy="600" r="70"/><circle cx="1610" cy="600" r="80"/></g>
+    <g fill="var(--bush1)" pointer-events="none"><circle cx="70" cy="616" r="50"/><circle cx="1530" cy="616" r="54"/></g>
+
+    <!-- 字幕 -->
+    <g class="caption" pointer-events="none">
+      <rect id="capBox" x="160" y="16" width="1280" height="72" rx="36" fill="#fff" opacity=".93"/>
+      <text id="capText" x="800" y="53"></text>
+    </g>
+  </svg>
+  </figure>
+
+  <!-- ===== ⑤ 互動：控制列 ===== -->
+  <div class="panel">
+    <button id="btnPrev" type="button">◀ 上一步</button>
+    <button id="btnNext" class="big" type="button">下一步 ▶</button>
+    <button id="btnPart2" type="button">換個做法</button>
+    <button id="btnRestart" type="button">↺ 從頭</button>
+    <button id="btnFull" type="button">⛶ 全螢幕</button>
+    <button id="btnSound" type="button" aria-pressed="true">🔊 提示音：開</button>
+    <span class="progress" id="progress"></span>
+  </div>
+  <ul class="hint">
+    <li><b>下一步</b>：按按鈕、點畫面，或按鍵盤 → 鍵、空白鍵（簡報筆也可以）。</li>
+    <li><b>第一段</b>：原本的樣子（6 幕）；<b>第二段</b>：換個做法（7 幕）。</li>
+    <li>每一幕停下來時，可以問孩子：「他現在心情怎樣？」「下一步可以怎麼做？」</li>
+  </ul>
+</main>
+
+<script>
+/* =========================================================
+   程式區：①工具 ②角色 ③劇本 ④動畫 ⑤互動
+   ========================================================= */
+(() => {
+'use strict';
+/* ---------------- ① 工具 ---------------- */
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const GROUND = 528;                                            // 角色腳底的高度
+
+/* ---------------- ② 角色：小動物同學 ---------------- */
+// 紙飛機（面向右）與壓扁的紙團
+function planeShape(parent) {
+  const g = el('g', {}, parent);
+  const ok = el('g', {}, g);
+  el('path', { d: 'M-16 -5 L24 0 L-16 7 L-8 0Z', fill: '#fff', stroke: '#b9c2cf', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, ok);
+  el('path', { d: 'M-8 0 L24 0', stroke: '#b9c2cf', 'stroke-width': 1.4 }, ok);
+  const bad = el('path', { d: 'M-11 -3 L-6 -10 L1 -7 L7 -11 L11 -3 L8 4 L11 9 L2 8 L-4 11 L-10 6Z', fill: '#f4f4f4', stroke: '#9aa3b0', 'stroke-width': 1.8, 'stroke-linejoin': 'round', opacity: 0 }, g);
+  el('path', { d: 'M-5 -4 L2 1 L-2 6 M4 -6 L6 3', stroke: '#b0b8c4', 'stroke-width': 1.4, fill: 'none' }, g).classList.add('crease');
+  g.querySelector('.crease').setAttribute('opacity', 0);
+  return { g, set(state) { ok.setAttribute('opacity', state === 'ok' ? 1 : 0); bad.setAttribute('opacity', state === 'bad' ? 1 : 0); g.querySelector('.crease').setAttribute('opacity', state === 'bad' ? 1 : 0); } };
+}
+
+const EXPRS = ['happy', 'neutral', 'busy', 'annoyed', 'angry', 'sad', 'cry', 'surprised'];
+function makeKid(o) {
+  const c = { ...o, x: o.x, tx: o.x, spd: 170, face: 1, faceRest: 1, phase: 0, swing: 0, aL: 0, aR: 0, pose: null, expr: 'happy', angry: false };
+  const g = el('g', {}, $('cast'));
+  c.g = g;
+  const rig = el('g', {}, g);                    // 翻面用
+  c.rig = rig;
+  el('ellipse', { cx: 0, cy: 3, rx: 38, ry: 7, fill: 'var(--shadow)', opacity: .3 }, rig);
+  // 腳
+  const leg = px => { const lg = el('g', {}, rig); el('rect', { x: px - 8, y: -52, width: 16, height: 48, rx: 8, fill: o.fur }, lg); el('ellipse', { cx: px + 4, cy: -2, rx: 12, ry: 6, fill: 'var(--shoe)' }, lg); return { g: lg, px, py: -50 }; };
+  c.legL = leg(-12); c.legR = leg(12);
+  // 身體：上衣＋短褲
+  el('rect', { x: -31, y: -64, width: 62, height: 18, rx: 7, fill: 'var(--pants)' }, rig);
+  el('rect', { x: -31, y: -116, width: 62, height: 60, rx: 20, fill: o.shirt }, rig);
+  if (o.label) { c.labelG = el('g', {}, rig); el('text', { x: 0, y: -84, fill: '#fff', 'font-size': 34, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'var(--font-ui)' }, c.labelG).textContent = o.label; }
+  // 手（以肩膀為軸）
+  const arm = px => { const ag = el('g', {}, rig); el('rect', { x: px - 8, y: -108, width: 16, height: 46, rx: 8, fill: o.fur }, ag); el('rect', { x: px - 9, y: -110, width: 18, height: 18, rx: 7, fill: o.shirt }, ag); el('circle', { cx: px, cy: -60, r: 8.5, fill: o.fur }, ag); return { g: ag, px, py: -104 }; };
+  c.armL = arm(-29);
+  c.armR = arm(29);
+  // 拿在手上的紙飛機
+  if (o.plane) { c.handPlane = planeShape(c.armR.g); }
+  // 頭
+  const head = el('g', {}, rig); c.head = head;
+  const H = -154;
+  if (o.species === 'bear') { [-1, 1].forEach(s => { el('circle', { cx: 30 * s, cy: H - 34, r: 15, fill: o.fur }, head); el('circle', { cx: 30 * s, cy: H - 34, r: 7, fill: 'var(--bear-light)' }, head); }); }
+  if (o.species === 'rabbit') { [-1, 1].forEach(s => { el('ellipse', { cx: 16 * s, cy: H - 58, rx: 12, ry: 34, fill: o.fur }, head); el('ellipse', { cx: 16 * s, cy: H - 56, rx: 5.5, ry: 24, fill: 'var(--rabbit-inner)' }, head); }); }
+  if (o.species === 'cat') { [-1, 1].forEach(s => el('path', { d: `M${-38 * s} ${H - 14} L${-30 * s} ${H - 54} L${-8 * s} ${H - 36}Z`, fill: o.fur }, head)); }
+  if (o.species === 'sheep') { for (let i = 0; i < 9; i++) { const a = Math.PI * (1.05 + i * .11); el('circle', { cx: Math.cos(a) * 42, cy: H + Math.sin(a) * 40, r: 17, fill: 'var(--sheep)' }, head); } [-1, 1].forEach(s => el('ellipse', { cx: 46 * s, cy: H - 2, rx: 15, ry: 7, fill: 'var(--sheep-face)' }, head)); }
+  el('circle', { cx: 0, cy: H, r: 42, fill: o.species === 'sheep' ? 'var(--sheep-face)' : o.fur }, head);
+  if (o.species === 'sheep') for (let i = 0; i < 5; i++) el('circle', { cx: -28 + i * 14, cy: H - 36, r: 11, fill: 'var(--sheep)' }, head);
+  if (o.species === 'dog') [-1, 1].forEach(s => el('ellipse', { cx: 40 * s, cy: H + 2, rx: 12, ry: 26, fill: 'var(--dog-ear)', transform: `rotate(${-12 * s} ${40 * s} ${H + 2})` }, head));
+  if (o.species === 'bear' || o.species === 'dog') el('ellipse', { cx: 0, cy: H + 18, rx: 19, ry: 14, fill: o.species === 'bear' ? 'var(--bear-light)' : '#f6e4c4' }, head);
+  el('ellipse', { cx: 0, cy: H + 11, rx: o.species === 'rabbit' || o.species === 'cat' ? 4 : 6, ry: 4, fill: o.species === 'rabbit' || o.species === 'cat' ? '#e98a9a' : 'var(--ink)' }, head);
+  if (o.species === 'cat') el('path', { d: `M-34 ${H + 10} H-16 M-34 ${H + 18} H-16 M16 ${H + 10} H34 M16 ${H + 18} H34`, stroke: '#5a6070', 'stroke-width': 1.6 }, head);
+  [-1, 1].forEach(s => el('circle', { cx: 25 * s, cy: H + 16, r: 6.5, fill: 'var(--cheek)', opacity: .55 }, head));
+  c.redFace = el('circle', { cx: 0, cy: H, r: 42, fill: 'var(--angry)', opacity: 0 }, head);
+  if (o.glasses) el('path', { d: `M-28 ${H - 2} a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M6 ${H - 2} a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M-6 ${H - 2} H6`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.4 }, head);
+  // 表情（每種一組，切換顯示）
+  c.faces = {};
+  const S = { stroke: 'var(--ink)', 'stroke-width': 3.2, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  const eyes = (f, dx = 0, r = 5) => { el('circle', { cx: -15 + dx, cy: H - 4, r, fill: 'var(--ink)' }, f); el('circle', { cx: 15 + dx, cy: H - 4, r, fill: 'var(--ink)' }, f); };
+  EXPRS.forEach(n => {
+    const f = el('g', { opacity: 0 }, head); c.faces[n] = f;
+    const m = H + 26;                                            // 嘴巴高度
+    if (n === 'happy') { eyes(f); el('path', { d: `M-10 ${m - 2} Q0 ${m + 8} 10 ${m - 2}`, ...S }, f); }
+    if (n === 'neutral') { eyes(f); el('path', { d: `M-7 ${m} H7`, ...S }, f); }
+    if (n === 'busy') { eyes(f, 6); el('path', { d: `M-2 ${m} H9`, ...S }, f); }
+    if (n === 'annoyed') { eyes(f); el('path', { d: `M-24 ${H - 18} L-8 ${H - 14} M8 ${H - 14} L24 ${H - 18}`, ...S }, f); el('path', { d: `M-9 ${m + 3} Q0 ${m - 5} 9 ${m + 3}`, ...S }, f); }
+    if (n === 'angry') { eyes(f); el('path', { d: `M-26 ${H - 24} L-6 ${H - 12} M6 ${H - 12} L26 ${H - 24}`, ...S, 'stroke-width': 4.5 }, f); el('path', { d: `M-12 ${m + 3} L-6 ${m - 3} L0 ${m + 3} L6 ${m - 3} L12 ${m + 3}`, ...S }, f); }
+    if (n === 'sad' || n === 'cry') { eyes(f); el('path', { d: `M-24 ${H - 13} L-8 ${H - 19} M8 ${H - 19} L24 ${H - 13}`, ...S }, f); }
+    if (n === 'sad') el('path', { d: `M-9 ${m + 4} Q0 ${m - 5} 9 ${m + 4}`, ...S }, f);
+    if (n === 'cry') { el('ellipse', { cx: 0, cy: m + 2, rx: 8, ry: 6, fill: 'var(--ink)' }, f); c.tears = [-1, 1].map(s => el('path', { d: `M${15 * s} ${H + 4} q-5 9 0 13 q5 -4 0 -13Z`, fill: 'var(--tear)' }, f)); }
+    if (n === 'surprised') { eyes(f, 0, 6); el('ellipse', { cx: 0, cy: m + 1, rx: 6, ry: 8, fill: 'var(--ink)' }, f); }
+  });
+  // 生氣符號
+  c.mark = el('path', { d: `M30 ${H - 52} q6 6 0 12 M44 ${H - 52} q-6 6 0 12 M31 ${H - 54} q6 -6 12 0 M31 ${H - 38} q6 6 12 0`, stroke: 'var(--angry)', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', opacity: 0 }, head);
+  c.setExpr = n => { c.expr = n; EXPRS.forEach(k => c.faces[k].setAttribute('opacity', k === n ? 1 : 0)); };
+  c.setExpr('happy');
+  return c;
+}
+
+const K = {
+  bear: makeKid({ species: 'bear', fur: 'var(--bear)', shirt: 'var(--shirt-bear)', x: 260, plane: true }),
+  B: makeKid({ species: 'cat', fur: 'var(--cat)', shirt: 'var(--shirt-b)', label: 'B', x: 420 }),
+  A: makeKid({ species: 'rabbit', fur: 'var(--rabbit)', shirt: 'var(--shirt-a)', label: 'A', x: 860 }),
+  C: makeKid({ species: 'dog', fur: 'var(--dog)', shirt: 'var(--shirt-c)', x: 1290 }),
+  D: makeKid({ species: 'dog', fur: 'var(--dog2)', shirt: 'var(--shirt-d)', x: 1400 }),
+  E: makeKid({ species: 'cat', fur: 'var(--cat2)', shirt: 'var(--shirt-e)', x: 1500 }),
+  T: makeKid({ species: 'sheep', fur: 'var(--sheep-face)', shirt: 'var(--shirt-t)', x: -160, glasses: true, scale: 1.4 }),
+};
+Object.values(K).forEach(c => { c.scale = c.scale || 1.22; });
+const ground = planeShape($('groundPlane'));
+const fly = planeShape($('flyPlane'));
+
+/* ---------------- ③ 劇本 ---------------- */
+// 每個角色的狀態：x 位置、face 面向（1 右 -1 左）、expr 表情、pose 手的角度（null = 自然擺動）、angry 生氣符號
+const BASE = {
+  bear: { x: 260, face: 1, expr: 'happy', pose: { aL: 8, aR: -70 }, angry: false },
+  B: { x: 420, face: 1, expr: 'happy', pose: null, angry: false },
+  A: { x: 860, face: 1, expr: 'happy', pose: null, angry: false },
+  C: { x: 1290, face: -1, expr: 'happy', pose: null, angry: false },
+  D: { x: 1400, face: -1, expr: 'neutral', pose: null, angry: false },
+  E: { x: 1500, face: -1, expr: 'neutral', pose: null, angry: false },
+  T: { x: -160, face: 1, expr: 'happy', pose: null, angry: false },
+  hand: 'ok', ground: 'none', fly: false,
+};
+// say(誰, 文字, 第幾秒出現, 幾秒後消失)；think 是心裡的想法
+const say = (who, text, at, life, dy = 0) => ({ kind: 'speech', who, text, at, life, dy });
+const think = (who, text, at, life, dy = 0) => ({ kind: 'think', who, text, at, life, dy });
+
+const STEPS = [
+  /* ---------- 第一段：原本的樣子 ---------- */
+  { part: 1, cap: '下課了，小熊拿著自己摺的紙飛機。',
+    bubbles: [think('bear', '好想跟 A 一起玩！', .5), say('C', '我是鬼喔！', 1.4)] },
+  { part: 1, cap: '小熊去找 A。A 正在跟別人玩鬼抓人。',
+    end: { bear: { x: 700 }, A: { expr: 'busy' } },
+    bubbles: [say('bear', 'A！來玩飛機！', 2.6, 1.6), say('A', '等一下喔！', 3.6)] },
+  { part: 1, cap: '小熊沒看出 A 不想玩，一直拉 A，紙飛機被壓扁了。',
+    end: { bear: { x: 760, pose: { aL: -88, aR: -66 } }, A: { expr: 'annoyed', pose: { aL: 46, aR: -10 } }, hand: 'bad' },
+    bubbles: [say('A', '放開啦！', .9)],
+    ev: [[1.9, () => { setHand('bad'); burst(K.bear.x + 34, GROUND - 74, '啪！'); K.bear.setExpr('surprised'); sfx('crunch'); }]] },
+  { part: 1, cap: '小熊好生氣！可是 A 跑得好快，追不到。',
+    end: { bear: { x: 920, expr: 'angry', angry: true, pose: { aL: -10, aR: -40 }, spd: 120 }, A: { x: 1760, expr: 'surprised', pose: null, spd: 420 }, C: { x: 1820, face: 1, spd: 400 } },
+    late: { A: { x: .9 }, C: { x: .7 }, bear: { x: 1.2 } },
+    bubbles: [say('bear', '都是你啦！', .3, 1.8)] },
+  { part: 1, cap: '小熊就打了旁邊的 B 同學。',
+    end: { bear: { x: 532, face: -1, expr: 'angry', angry: true, pose: null }, B: { expr: 'cry' } },
+    late: { B: { expr: 2.3 } },
+    bubbles: [say('B', '好痛！', 2.5)],
+    update: st => swat(st, 2.0) },
+  { part: 1, cap: '大家看到了，對小熊的印象很不好。',
+    end: { bear: { expr: 'sad', angry: false, face: -1 }, B: { expr: 'cry' }, D: { expr: 'annoyed' }, E: { expr: 'annoyed' } },
+    bubbles: [think('D', '小熊好兇……', .6), think('E', '我不想跟他玩。', 1.6, null, -80), think('bear', '我只是想跟 A 玩……', 2.8)] },
+
+  /* ---------- 第二段：換個做法 ---------- */
+  { part: 2, reset: true, cap: '再來一次！小熊想跟 A 一起玩。',
+    bubbles: [think('bear', '想跟 A 一起玩！', .5), say('C', '我是鬼喔！', 1.4)] },
+  { part: 2, cap: '先看一看：A 的眼睛、身體、說的話。',
+    end: { bear: { x: 690 }, A: { expr: 'busy' } },
+    bubbles: [say('A', '等一下喔！', 2.4, 2.0), think('bear', 'A 在忙，我先等一下。', 4.4)],
+    ev: [[2.4, () => { showFocus(true); }], [3.0, () => tag(0)], [3.4, () => tag(1)], [3.8, () => tag(2)]] },
+  { part: 2, cap: '等 A 玩完一局，再問：「我可以一起玩嗎？」',
+    end: { C: { x: 970, face: -1, spd: 260 }, A: { expr: 'happy', face: -1 } },
+    late: { A: { expr: 1.6, face: 1.6 } },
+    bubbles: [say('C', '抓到你了！', 1.0, 1.4), say('bear', '我可以一起玩嗎？', 2.4, 1.8), say('A', '好啊！一起玩！', 3.8)] },
+  { part: 2, cap: '可是紙飛機掉到地上，壓扁了！小熊好生氣。',
+    end: { bear: { expr: 'angry', angry: true, pose: null }, hand: 'none', ground: 'bad' },
+    late: { bear: { expr: 1.5, angry: 1.5 } },
+    bubbles: [say('bear', '啊！我的飛機！', .9, 1.6)],
+    ev: [[.4, () => { setHand('none'); dropPlane(); K.bear.setExpr('surprised'); }]],
+    update: st => fallUpdate(st) },
+  { part: 2, cap: '停一停，深呼吸：吸——吐——，數到 3。',
+    end: { bear: { expr: 'neutral', angry: false } },
+    late: { bear: { expr: 6.2, angry: 6.2 } },
+    update: st => breathe(st) },
+  { part: 2, cap: '說出自己的心情，找老師幫忙。',
+    end: { T: { x: 560, spd: 200 }, bear: { face: -1, expr: 'sad' } },
+    bubbles: [say('bear', '老師，我的飛機壞了，我好生氣。', 2.8, 1.9), say('T', '你說得很好！我們一起重摺一架。', 4.8)] },
+  { part: 2, cap: '大家都想跟小熊一起玩！',
+    end: { bear: { x: 640, face: 1, expr: 'happy', pose: { aL: 20, aR: -140 } }, T: { x: 330, expr: 'happy' }, B: { x: 480, expr: 'happy' }, A: { x: 820, face: -1, expr: 'happy' }, C: { x: 960, face: -1, expr: 'happy' }, D: { x: 1100, face: -1, expr: 'happy' }, E: { x: 1230, face: -1, expr: 'happy' }, ground: 'none', fly: true },
+    bubbles: [say('A', '小熊，一起玩！', 1.6, 1.4), think('bear', '好開心！', 3.0)],
+    ev: [[.2, () => { $('groundPlane').setAttribute('opacity', 0); }]],
+    update: st => flyUpdate(st) },
+];
+const P1 = STEPS.filter(s => s.part === 1).length;
+// 每一幕的開始狀態＝上一幕的結束狀態
+const clone = o => JSON.parse(JSON.stringify(o));
+const ENDS = [], STARTS = [];
+STEPS.forEach((s, i) => {
+  const start = s.reset || i === 0 ? clone(BASE) : clone(ENDS[i - 1]);
+  const end = clone(start);
+  for (const k in (s.end || {})) { if (typeof s.end[k] === 'object' && end[k]) Object.assign(end[k], s.end[k]); else end[k] = s.end[k]; }
+  for (const k in K) delete end[k].spd;                    // 速度只用在這一幕
+  STARTS.push(start); ENDS.push(end);
+});
+
+/* ---------------- ④ 動畫：每一幕的特效 ---------------- */
+function setHand(st) { const h = K.bear.handPlane; h.g.setAttribute('opacity', st === 'none' ? 0 : 1); h.set(st === 'bad' ? 'bad' : 'ok'); }
+function burst(x, y, text) {
+  const g = el('g', { transform: `translate(${x} ${y})` }, $('fx')); g.__v = 0;
+  el('path', { d: 'M0 -34 L8 -12 L30 -18 L14 0 L30 18 L8 12 L0 34 L-8 12 L-30 18 L-14 0 L-30 -18 L-8 -12Z', fill: '#ffe066', stroke: '#e0a92e', 'stroke-width': 2.5 }, g);
+  if (text) el('text', { y: -46, fill: 'var(--angry)', 'font-size': 30, 'font-weight': 800, 'text-anchor': 'middle', 'font-family': 'var(--font-ui)' }, g).textContent = text;
+}
+let swatDone = false;
+function swat(st, at) {                                       // 小熊揮手打 B（輕描淡寫，不誇張）
+  const k = (st - at) / .5;
+  if (k > 0 && k < 1) K.bear.poseNow = { aL: 0, aR: -Math.sin(k * Math.PI) * 95 };
+  else K.bear.poseNow = null;
+  if (k >= .5 && !swatDone) { swatDone = true; burst(K.B.x + 30, GROUND - 130); sfx('bump'); }
+}
+function showFocus(on) { $('focus').setAttribute('opacity', on ? 1 : 0); }
+const TAGS = ['眼睛看別人', '身體正在跑', '說：等一下'];
+function tag(i) {
+  const g = el('g', { class: 'tagbox', transform: `translate(990 ${272 + i * 64})` }, $('tags'));
+  const w = TAGS[i].length * 26 + 76;
+  el('rect', { x: 0, y: -24, width: w, height: 48, rx: 12 }, g);
+  el('text', { x: 20, y: 0 }, g).textContent = (i + 1) + '. ' + TAGS[i];
+  sfx('ding');
+}
+function dropPlane() { ground.set('ok'); $('groundPlane').setAttribute('opacity', 1); }
+function fallUpdate(st) {
+  if (st < .4) return;
+  const k = Math.min(1, (st - .4) / .5);
+  const x = K.bear.x + 56, y = GROUND - 80 + k * 72;
+  $('groundPlane').setAttribute('transform', `translate(${x} ${y}) rotate(${k * 70}) scale(2)`);
+  if (k >= 1 && !fallUpdate.done) { fallUpdate.done = true; ground.set('bad'); $('groundPlane').setAttribute('transform', `translate(${x} ${GROUND - 8}) scale(2)`); sfx('crunch'); }
+}
+function breathe(st) {
+  const b = $('breath'); b.setAttribute('opacity', st < 6.6 ? Math.min(1, st * 2) : Math.max(0, 1 - (st - 6.6) * 2));
+  b.setAttribute('transform', `translate(${K.bear.x} ${GROUND - 120})`);
+  const cyc = (st % 3) / 3;                                    // 3 秒一次：1.5 秒吸、1.5 秒吐
+  const r = reduced.matches ? 140 : 110 + Math.sin(cyc * Math.PI * 2 - Math.PI / 2) * 40 + 40;
+  $('breathRing').setAttribute('r', r.toFixed(1)); $('breathRing2').setAttribute('r', r.toFixed(1));
+  $('breathText').textContent = st >= 6 ? '好多了' : cyc < .5 ? '吸——' : '吐——';
+  $('breathText').setAttribute('y', (-r - 14).toFixed(1));
+}
+function flyUpdate(st) {
+  if (reduced.matches) { $('flyPlane').setAttribute('transform', 'translate(900 230) scale(2.2)'); return; }
+  const u = (st * .22) % 1;
+  const x = 700 + Math.cos(u * Math.PI * 2 - Math.PI / 2) * 520 * 0 + (u * 1500) - 100;
+  const y = 250 + Math.sin(u * Math.PI * 4) * 50;
+  const dy = Math.cos(u * Math.PI * 4) * 50 * Math.PI * 4 / 1500;
+  $('flyPlane').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.atan(dy) * 57).toFixed(1)}) scale(2.2)`);
+}
+
+/* ---------------- ⑤ 互動：泡泡 ---------------- */
+let bubbles = [];
+function makeBubble(b) {
+  const g = el('g', { class: 'bubble ' + b.kind, opacity: 0 }, $('bubbles'));
+  const w = b.text.length * 28 + 50, h = 58;
+  if (b.kind === 'speech') {
+    el('path', { class: 'tail', d: `M-14 ${h / 2 - 3} L0 ${h / 2 + 22} L14 ${h / 2 - 3}Z` }, g);
+    el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 22 }, g);
+    el('rect', { x: -16, y: h / 2 - 8, width: 32, height: 8, fill: '#fff', stroke: 'none' }, g).style.stroke = 'none';
+  } else {
+    el('circle', { cx: -6, cy: h / 2 + 12, r: 8 }, g); el('circle', { cx: 4, cy: h / 2 + 30, r: 5 }, g);
+    el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 29 }, g);
+  }
+  el('text', {}, g).textContent = b.text;
+  return { ...b, g, w };
+}
+function placeBubble(b) {
+  const c = K[b.who], top = GROUND - 196 * c.scale - (b.kind === 'think' ? 58 : 46) + (b.dy || 0);
+  const x = Math.max(b.w / 2 + 12, Math.min(1600 - b.w / 2 - 12, c.x));
+  b.g.setAttribute('transform', `translate(${x.toFixed(1)} ${Math.max(124, top).toFixed(1)})`);
+}
+
+/* ---------------- ⑤ 互動：提示音（沒有背景配樂） ---------------- */
+let actx = null, master = null, soundOn = true;
+/* 【嵌入網站時加的一行保護】使用者在這一頁按過、點過或按過鍵盤之後，才會發出提示音（載入時不會自己響） */
+let userActed = false;
+['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, () => { userActed = true; }, true));
+function ensureAudio() {
+  if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); master = actx.createGain(); master.gain.value = .35; master.connect(actx.destination); }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(f, t, d, v, type = 'sine', f2) {
+  const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .05);
+}
+function sfx(kind) {
+  if (!soundOn || !userActed || !ensureAudio()) return;
+  const t = actx.currentTime + .02;
+  if (kind === 'step') { tone(659, t, .35, .06); tone(880, t + .12, .45, .05); }
+  if (kind === 'ding') tone(1046, t, .3, .05);
+  if (kind === 'crunch') { for (let i = 0; i < 6; i++) tone(300 + Math.random() * 500, t + i * .025, .06, .05, 'square'); }
+  if (kind === 'bump') tone(180, t, .18, .1, 'sine', 90);
+}
+
+/* ---------------- ⑤ 互動：換幕 ---------------- */
+let cur = 0, st = 0, firedEv = new Set(), firedLate = new Set();
+function applyChar(c, s, instant) {
+  if (instant) { c.x = c.tx = s.x; c.face = c.faceRest = s.face; }
+  c.faceRest = s.face;
+  c.setExpr(s.expr); c.pose = s.pose; c.angry = s.angry;
+}
+function go(i) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, i)); st = 0;
+  const S = STEPS[cur], A0 = STARTS[cur], A1 = ENDS[cur];
+  firedEv = new Set(); firedLate = new Set(); swatDone = false; fallUpdate.done = false;
+  bubbles.forEach(b => b.g.remove()); bubbles = (S.bubbles || []).map(makeBubble);
+  $('fx').replaceChildren(); $('tags').replaceChildren(); showFocus(false);
+  $('breath').setAttribute('opacity', 0);
+  // 開始狀態（瞬間）
+  for (const k in K) { applyChar(K[k], A0[k], true); K[k].poseNow = null; K[k].spd = 170; }
+  setHand(A0.hand);
+  $('groundPlane').setAttribute('opacity', A0.ground === 'none' ? 0 : 1);
+  if (A0.ground !== 'none') { ground.set('bad'); $('groundPlane').setAttribute('transform', `translate(${K.bear.x + 56} ${GROUND - 8}) scale(2)`); }
+  fly.set('ok'); $('flyPlane').setAttribute('opacity', A1.fly ? 1 : 0);
+  // 結束狀態（慢慢走過去；late 裡的欄位延後）
+  for (const k in K) {
+    const late = (S.late || {})[k] || {}, e = A1[k], spd = ((S.end || {})[k] || {}).spd;
+    if (spd) K[k].spd = spd;
+    if (!('x' in late)) K[k].tx = e.x;
+    if (!('face' in late)) K[k].faceRest = e.face;
+    if (!('expr' in late) && !(S.ev && k === 'bear' && cur === 2)) K[k].setExpr(e.expr);
+    if (!('pose' in late)) K[k].pose = e.pose;
+    if (!('angry' in late)) K[k].angry = e.angry;
+  }
+  if (reduced.matches) for (const k in K) if (!((S.late || {})[k] || {}).x) K[k].x = K[k].tx;
+  // 字幕與控制列
+  $('capText').textContent = S.cap;
+  const w = Math.min(1560, S.cap.length * 35 + 90); $('capBox').setAttribute('x', 800 - w / 2); $('capBox').setAttribute('width', w);
+  const n = S.part === 1 ? cur + 1 : cur - P1 + 1, tot = S.part === 1 ? P1 : STEPS.length - P1;
+  $('progress').textContent = (S.part === 1 ? '第一段：原本的樣子 ' : '第二段：換個做法 ') + n + ' / ' + tot;
+  $('btnPrev').disabled = cur === 0;
+  $('btnNext').textContent = cur === P1 - 1 ? '換個做法看看 ▶' : cur === STEPS.length - 1 ? '從頭再看一次 ↺' : '下一步 ▶';
+  sfx('step');
+}
+function next() { go(cur === STEPS.length - 1 ? 0 : cur + 1); }
+$('btnNext').addEventListener('click', next);
+$('btnPrev').addEventListener('click', () => go(cur - 1));
+$('btnPart2').addEventListener('click', () => go(P1));
+$('btnRestart').addEventListener('click', () => go(0));
+$('scene').addEventListener('click', next);
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button')) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.preventDefault(); else return; }
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+});
+$('btnSound').addEventListener('click', () => {
+  soundOn = !soundOn; $('btnSound').setAttribute('aria-pressed', soundOn);
+  $('btnSound').textContent = soundOn ? '🔊 提示音：開' : '🔇 提示音：關';
+});
+$('btnFull').addEventListener('click', () => {
+  const s = document.querySelector('.stage');
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (s.requestFullscreen) s.requestFullscreen(); else if (s.webkitRequestFullscreen) s.webkitRequestFullscreen();
+});
+
+/* ---------------- ④ 動畫：主迴圈 ---------------- */
+let last = performance.now(), clock = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; st += dt;
+  const S = STEPS[cur], A1 = ENDS[cur];
+  // 延後的欄位
+  for (const k in (S.late || {})) for (const f in S.late[k]) {
+    const id = k + f; if (firedLate.has(id) || st < S.late[k][f]) continue; firedLate.add(id);
+    const v = A1[k][f];
+    if (f === 'x') K[k].tx = v; else if (f === 'face') K[k].faceRest = v; else if (f === 'expr') K[k].setExpr(v); else if (f === 'pose') K[k].pose = v; else if (f === 'angry') K[k].angry = v;
+  }
+  (S.ev || []).forEach(([t, fn], i) => { if (st >= t && !firedEv.has(i)) { firedEv.add(i); fn(); } });
+  if (S.update) S.update(st);
+  // 雲
+  document.querySelectorAll('.cloud').forEach((c, i) => { c.__x = ((c.__x ?? 900 + i * 380) + c.dataset.sp * dt) % 1900; c.setAttribute('transform', `translate(${(c.__x - 150).toFixed(1)} ${c.dataset.y})`); });
+  // 角色：走路時雙腳擺動跟移動距離連動（腳不滑）
+  for (const k in K) {
+    const c = K[k], d = c.tx - c.x, stepX = Math.sign(d) * Math.min(Math.abs(d), c.spd * dt);
+    c.x += stepX;
+    const moving = Math.abs(stepX) > .01, running = c.spd > 250;
+    if (moving) { c.face = Math.sign(stepX); c.phase += Math.abs(stepX) / (running ? 52 : 30); }
+    else c.face = c.faceRest;
+    c.swing += ((moving ? (running ? 34 : 22) : 0) - c.swing) * Math.min(1, dt * 8);
+    const legA = Math.sin(c.phase) * c.swing;
+    c.legL.g.setAttribute('transform', `rotate(${legA.toFixed(1)} ${c.legL.px} ${c.legL.py})`);
+    c.legR.g.setAttribute('transform', `rotate(${(-legA).toFixed(1)} ${c.legR.px} ${c.legR.py})`);
+    const p = c.poseNow || c.pose, idle = Math.sin(clock * 1.4 + c.x * .01) * 3;
+    const tL = p ? p.aL : -legA * .8 + idle, tR = p ? p.aR : legA * .8 - idle;
+    const rate = c.poseNow ? 1 : Math.min(1, dt * 7);
+    c.aL += (tL - c.aL) * rate; c.aR += (tR - c.aR) * rate;
+    c.armL.g.setAttribute('transform', `rotate(${c.aL.toFixed(1)} ${c.armL.px} ${c.armL.py})`);
+    c.armR.g.setAttribute('transform', `rotate(${c.aR.toFixed(1)} ${c.armR.px} ${c.armR.py})`);
+    if (c.handPlane) c.handPlane.g.setAttribute('transform', `translate(${c.armR.px} -62) rotate(${(-c.aR).toFixed(1)})`);
+    if (c.labelG) c.labelG.setAttribute('transform', `scale(${c.face} 1)`);    // 衣服上的字不要左右相反
+    // 生氣：臉變紅、生氣符號抖動
+    c.redFace.setAttribute('opacity', c.angry ? (.22 + Math.sin(clock * 6) * .05).toFixed(2) : 0);
+    c.mark.setAttribute('opacity', c.angry ? 1 : 0);
+    if (c.angry) c.mark.setAttribute('transform', `scale(${1 + Math.sin(clock * 8) * .08})`);
+    if (c.tears && c.expr === 'cry') c.tears.forEach((t, i) => t.setAttribute('transform', `translate(0 ${((clock * 22 + i * 9) % 22).toFixed(1)})`));
+    const bob = moving ? Math.abs(Math.sin(c.phase)) * -3 : 0;
+    c.g.setAttribute('transform', `translate(${c.x.toFixed(1)} ${(GROUND + bob).toFixed(1)}) scale(${c.scale})`);
+    c.rig.setAttribute('transform', `scale(${c.face} 1)`);
+  }
+  // 察言觀色光圈跟著 A
+  $('focus').setAttribute('transform', `translate(${K.A.x} ${GROUND - 120})`);
+  $('focusRing').setAttribute('stroke-dashoffset', (clock * 20).toFixed(1));
+  // 特效淡出
+  [...$('fx').children].forEach(g => { g.__v += dt; g.setAttribute('opacity', Math.max(0, 1 - g.__v / 1.4).toFixed(2)); if (g.__v > 1.4) g.remove(); });
+  // 泡泡
+  bubbles.forEach(b => {
+    const on = st >= b.at && (b.life == null || st < b.at + b.life);
+    b.g.setAttribute('opacity', on ? 1 : 0);
+    if (on) placeBubble(b);
+  });
+  requestAnimationFrame(frame);
+}
+go(0); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
