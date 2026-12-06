@@ -1236,6 +1236,138 @@ window.addEventListener('resize',function(){var active=document.querySelector('.
   };
 })();
 </script>
+<!-- ===== 新增：E 單元第 3 頁「猜情緒」卡片（16 張表情照片：先猜心情，再想「什麼時候會這樣」） ===== -->
+<style>
+.emo-slide{max-width:80vw}
+.emo-slide .kicker{font-size:min(1.3vw,2.3vh);margin-bottom:.4vh}
+.emo-slide .title{font-size:min(2.6vw,4.6vh);margin-bottom:1vh}
+.emo-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2vw;align-items:stretch}
+.emo-photo{display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:1vh .8vw;height:min(37vh,30vw)}
+.emo-photo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:14px}
+.emo-count{font-size:min(1.2vw,2.1vh);font-weight:900;color:var(--soft);margin:0 0 .6vh;text-align:center}
+.emo-panel{display:flex;flex-direction:column;gap:1vh;justify-content:flex-start}
+.emo-step{background:#fff;border:2px solid var(--line);border-radius:14px;padding:1vh 1.2vw}
+.emo-q{font-size:min(2.2vw,4vh);font-weight:900;line-height:1.35;color:var(--ink);margin:0}
+.emo-reveal{margin-top:1vh;font-size:min(1.5vw,2.7vh);font-weight:900;color:#fff;background:var(--e,#A85842);border:0;border-radius:10px;padding:.9vh 1.5vw;cursor:pointer;box-shadow:0 4px 0 #7a3e2e}
+.emo-reveal:active{transform:translateY(2px);box-shadow:0 2px 0 #7a3e2e}
+.emo-ans{margin-top:1vh}
+.emo-word{display:inline-block;font-size:min(3vw,5.4vh);font-weight:900;color:#fff;background:var(--e,#A85842);border-radius:12px;padding:.4vh 1.2vw}
+.emo-word small{font-size:.55em;font-weight:700;margin-left:.4em}
+.emo-clue{margin:.8vh 0 0;font-size:min(1.6vw,2.9vh);line-height:1.5;color:var(--ink)}
+.emo-clue b{color:var(--e,#A85842)}
+.emo-sit{margin:0;padding:0;list-style:none;display:grid;gap:.6vh}
+.emo-sit li{font-size:min(1.8vw,3.2vh);font-weight:700;line-height:1.45;padding-left:1.4em;position:relative}
+.emo-sit li:before{content:'💬';position:absolute;left:0}
+.emo-me{margin:.9vh 0 0;font-size:min(1.8vw,3.2vh);font-weight:900;color:var(--e,#A85842)}
+.emo-note{margin:.6vh 0 0;font-size:min(1.3vw,2.3vh);color:var(--soft)}
+.emo-ctrl{display:flex;flex-wrap:wrap;gap:1vh 1vw;align-items:center;justify-content:center;margin-top:1.4vh}
+.emo-btn{font-size:min(1.6vw,2.9vh);font-weight:900;color:var(--e,#A85842);background:#fff;border:2px solid var(--e,#A85842);border-radius:12px;padding:.9vh 1.6vw;cursor:pointer}
+.emo-btn.go{color:#fff;background:var(--e,#A85842);box-shadow:0 4px 0 #7a3e2e}
+.emo-btn:disabled{opacity:.4;cursor:default}
+.emo-btn:hover:not(:disabled){background:#F7ECE8}.emo-btn.go:hover:not(:disabled){background:var(--e,#A85842);filter:brightness(1.08)}
+.emo-chips{display:flex;flex-wrap:wrap;gap:.5vh .4vw;justify-content:center;margin-top:1.2vh}
+.emo-chip{min-width:2.4vw;font-size:min(1.2vw,2.1vh);font-weight:900;color:var(--soft);background:#fff;border:2px solid var(--line);border-radius:999px;padding:.3vh .6vw;cursor:pointer}
+.emo-chip.seen{border-color:var(--e,#A85842);color:var(--e,#A85842)}
+.emo-chip.on{background:var(--e,#A85842);border-color:var(--e,#A85842);color:#fff}
+.emo-reveal:focus-visible,.emo-btn:focus-visible,.emo-chip:focus-visible{outline:3px solid #23282B;outline-offset:2px}
+@media(max-width:900px){.emo-slide{max-width:94vw}.emo-main{grid-template-columns:1fr}.emo-slide .title{font-size:5vw}.emo-slide .kicker,.emo-count{font-size:2.6vw}.emo-photo{height:30vh}.emo-q{font-size:4vw}.emo-reveal,.emo-btn{font-size:3vw}.emo-word{font-size:6vw}.emo-clue,.emo-sit li,.emo-me{font-size:3.2vw}.emo-note{font-size:2.6vw}.emo-chip{font-size:2.4vw;min-width:7vw}}
+</style>
+<script>
+(function(){
+  var E=decks.E;
+  var slide={k:'E・猜情緒',t:'猜猜看：他是什麼心情？',emo:true};
+  var at=E.findIndex(function(x){return x.plane;});at=at<0?1:at+1;
+  E.splice(at,0,slide);
+
+  // 16 張卡片：w＝心情詞、alt＝相近的說法、clue＝從哪裡看出來、sit＝什麼時候會這樣
+  var C=[
+    {w:'得意',alt:'有點開心',clue:'嘴角微微往上，笑得有點神氣，旁邊還有閃閃的線。',sit:['考試考得比自己想的還要好。','自己做的作品被老師稱讚了。']},
+    {w:'無聊',alt:'沒什麼感覺',clue:'眼睛沒什麼精神，嘴角平平的，頭微微歪著。',sit:['在車上一直等一直等，還沒有到。','同一件事一直重複做，沒有新鮮感。']},
+    {w:'煩惱',alt:'想不通',clue:'眉頭皺起來，兩手托著臉，像在想很難的事。',sit:['這一題數學想了很久還是不會。','不知道下課要跟誰一起玩。']},
+    {w:'生氣',alt:'',clue:'眉毛往下壓，牙齒咬緊，兩手握成拳頭。',sit:['玩遊戲時，有同學不照規則玩。','自己的東西沒有問就被拿走了。'],tip:'生氣的時候，可以先停一下、深呼吸，再說出來。'},
+    {w:'傷心',alt:'大哭',clue:'眼睛閉得緊緊的，嘴巴張大，眼淚一直流。',sit:['心愛的玩具壞掉了。','好朋友要轉學了。']},
+    {w:'委屈',alt:'難過',clue:'嘴角往下垂，眼神看起來快要哭出來了。',sit:['明明沒有做錯，卻被誤會了。','想說話，卻沒有人願意聽。']},
+    {w:'失望',alt:'沮喪',clue:'頭低低的，眉頭皺著，整個人趴在手臂上沒力氣。',sit:['期待很久的活動，因為下雨取消了。','很努力練習，比賽卻沒有得名。']},
+    {w:'氣炸了',alt:'非常生氣',clue:'眉毛皺得很緊，大聲喊叫，旁邊還有閃電的符號。',sit:['辛苦排好的積木，被別人不小心全部碰倒了。','一直被催，催到快受不了。'],tip:'氣到很大的時候，先離開一下、深呼吸，或找老師幫忙。'},
+    {w:'緊張',alt:'擔心',clue:'眼睛左看右看，手放在嘴巴旁邊，還冒出冷汗。',sit:['快要上台報告的時候。','不知道考試會考什麼。']},
+    {w:'煩躁',alt:'受不了',clue:'兩手抱著頭，眼睛閉起來，眉頭皺得很緊。',sit:['教室太吵，吵到沒辦法專心。','好多事情同時要做，怎麼做都做不完。']},
+    {w:'悶悶不樂',alt:'',clue:'眼睛看著下面，趴在手臂上，像頭上有一朵烏雲。',sit:['跟好朋友吵架，還沒有和好。','心裡有一件事，不想跟別人說。']},
+    {w:'不服氣',alt:'生悶氣',clue:'雙手抱胸，眼睛瞪著，嘴巴緊緊閉住，不想說話。',sit:['覺得這次的分組不公平。','比賽輸了，覺得自己明明可以再試一次。']},
+    {w:'害怕',alt:'',clue:'眼睛睜得好大，肩膀縮起來，身體在發抖。',sit:['晚上關了燈，覺得房間好暗。','突然聽到很大聲的雷聲。']},
+    {w:'想睡',alt:'累了',clue:'眼睛閉起來，張大嘴巴打哈欠，頭歪歪的。',sit:['昨天太晚睡，今天沒有精神。','運動完或上了好多堂課，覺得好累。']},
+    {w:'沮喪',alt:'不想理人',clue:'整個頭埋進手臂裡，看不到臉。',sit:['很努力了，還是做不好。','心情很差，只想一個人安靜一下。'],tip:'不想說話也沒關係，等心情好一點，可以告訴信任的人。'},
+    {w:'不耐煩',alt:'不喜歡',clue:'鼻子和眉頭都皺起來，嘴巴歪向一邊。',sit:['要吃自己不喜歡的食物。','有人一直在旁邊講話，吵到自己。']}
+  ];
+  var ST={i:0,r1:false,r2:false,seen:{0:true}};
+  function pad(n){return (n<10?'0':'')+n;}
+  function slideEl(){return document.querySelectorAll('#stageE .slide')[decks.E.indexOf(slide)];}
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+  function paint(sl){
+    var c=C[ST.i],h='';
+    h+='<p class="emo-count">第 '+(ST.i+1)+' 張 ／ 共 '+C.length+' 張</p>';
+    h+='<div class="emo-main"><div class="emo-photo"><img src="images/emotions/emo'+pad(ST.i+1)+'.webp" alt="第 '+(ST.i+1)+' 張表情照片：猜猜看他現在的心情" width="373" decoding="async"></div><div class="emo-panel">';
+    h+='<div class="emo-step"><p class="emo-q">① 他現在是什麼心情？</p>';
+    if(!ST.r1)h+='<button type="button" class="emo-reveal" data-a="r1">💡 看看答案</button>';
+    else{
+      h+='<div class="emo-ans"><span class="emo-word">'+esc(c.w)+(c.alt?'<small>（'+esc(c.alt)+'）</small>':'')+'</span>';
+      h+='<p class="emo-clue"><b>你從哪裡看出來？</b> '+esc(c.clue)+'</p></div>';
+    }
+    h+='</div>';
+    if(ST.r1){
+      h+='<div class="emo-step"><p class="emo-q">② 什麼時候會這樣？</p>';
+      if(!ST.r2)h+='<button type="button" class="emo-reveal" data-a="r2">💬 想一想，再看看</button>';
+      else{
+        h+='<div class="emo-ans"><ul class="emo-sit">'+c.sit.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul><p class="emo-me">你也有過這種心情嗎？說說看！</p>';
+        if(c.tip)h+='<p class="emo-note">🌱 '+esc(c.tip)+'</p>';
+        h+='</div>';
+      }
+      h+='</div>';
+    }
+    h+='</div></div>';
+    h+='<div class="emo-ctrl"><button type="button" class="emo-btn" data-a="prev"'+(ST.i===0?' disabled':'')+'>◀ 上一張</button><button type="button" class="emo-btn go" data-a="rand">🔀 隨機一張</button><button type="button" class="emo-btn" data-a="next"'+(ST.i===C.length-1?' disabled':'')+'>下一張 ▶</button></div>';
+    h+='<div class="emo-chips" role="group" aria-label="選一張卡片">'+C.map(function(_,k){return '<button type="button" class="emo-chip'+(k===ST.i?' on':(ST.seen[k]?' seen':''))+'" data-a="go" data-k="'+k+'" aria-label="第 '+(k+1)+' 張"'+(k===ST.i?' aria-current="true"':'')+'>'+(k+1)+'</button>';}).join('')+'</div>';
+    var ae=document.activeElement,fa=null,fk=null;
+    if(ae&&sl.contains(ae)&&ae.dataset&&ae.dataset.a){fa=ae.dataset.a;fk=ae.dataset.k;}
+    sl.querySelector('.emo-body').innerHTML=h;
+    if(fa){
+      var b=sl.querySelector('[data-a="'+fa+'"]'+(fk!=null?'[data-k="'+fk+'"]':''));
+      if(!b&&fa==='r1')b=sl.querySelector('[data-a="r2"]');
+      if(!b||b.disabled)b=sl.querySelector('.emo-btn.go');
+      if(b)b.focus();
+    }
+  }
+  function goto(sl,k){ST.i=k;ST.r1=false;ST.r2=false;ST.seen[k]=true;paint(sl);}
+  function rand(sl){
+    var left=[],k;for(k=0;k<C.length;k++)if(!ST.seen[k])left.push(k);
+    if(!left.length){ST.seen={};ST.seen[ST.i]=true;for(k=0;k<C.length;k++)if(k!==ST.i)left.push(k);}
+    goto(sl,left[Math.floor(Math.random()*left.length)]);
+  }
+  function mount(){
+    var sl=slideEl();if(!sl)return;
+    sl.classList.add('emo-slide');
+    var w=document.createElement('div');w.className='emo-body';sl.appendChild(w);
+    sl.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('[data-a]');if(!b||b.disabled)return;
+      var a=b.dataset.a;
+      if(a==='r1'){ST.r1=true;paint(sl);}
+      else if(a==='r2'){ST.r2=true;paint(sl);}
+      else if(a==='prev'&&ST.i>0)goto(sl,ST.i-1);
+      else if(a==='next'&&ST.i<C.length-1)goto(sl,ST.i+1);
+      else if(a==='rand')rand(sl);
+      else if(a==='go')goto(sl,+b.dataset.k);
+      setTimeout(fit,0);   // 換卡片、按出答案後重新量高度，太高就縮一點
+    });
+    paint(sl);
+    // 太高就縮一點，整頁看得到
+    setTimeout(function(){fit();},0);
+  }
+  function fit(){var sl=slideEl(),st=document.getElementById('stageE');if(!sl||!st||!sl.classList.contains('active'))return;sl.style.zoom=1;var a=st.clientHeight-8,h=sl.offsetHeight;if(h>a)sl.style.zoom=(a/h).toFixed(3);}
+  window.addEventListener('resize',function(){if(document.getElementById('unitE').classList.contains('active'))fit();});
+  var baseRender=render;
+  render=function(id){baseRender(id);if(id==='E'&&decks.E[pos.E]===slide)mount();};
+})();
+</script>
 <!-- ===== 新增：E 單元段落按鈕 ===== -->
 <style>
 #eJumpBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5vh .55vw;padding:.4vh 2.4vw .6vh;flex-shrink:0;background:var(--e-bg,#F7ECE8);border-bottom:1px solid var(--line)}
@@ -1253,6 +1385,7 @@ window.addEventListener('resize',function(){var active=document.querySelector('.
   var ITEMS=[
     {label:'暖身',to:function(){return find(function(x){return x.k==='E・暖身時間';});},now:function(x){return x.k==='E・暖身時間';}},
     {label:'紙飛機',to:function(){return find(function(x){return x.plane;});},now:function(x){return !!x.plane;}},
+    {label:'猜情緒',to:function(){return find(function(x){return x.emo;});},now:function(x){return !!x.emo;}},
     {label:'單元介紹',to:function(){return find(function(x){return x.k==='E・單元介紹';});},now:function(x){return x.k==='E・單元介紹';}},
     {label:'勇氣小練習',to:function(){var i=find(function(x){return x.brave==='intro';});return i>=0?i:find(function(x){return (x.k||'').indexOf('E・勇氣小練習')===0;});},now:function(x){return (x.k||'').indexOf('E・勇氣小練習')===0;}},
     {label:'福東影片①',to:function(){return find(function(x){return x.k==='E・影片時間①';});},now:function(x){return x.k==='E・影片時間①'||x.k==='E・影片討論①';}},
